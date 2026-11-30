@@ -1,9 +1,10 @@
-  <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LeadFlow - Talk to our team</title>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>
  body{font-family:system-ui,sans-serif;background:#f6f7fb;display:flex;justify-content:center;padding:32px}
  form{background:#fff;padding:28px;border-radius:12px;max-width:420px;width:100%;box-shadow:0 2px 12px rgba(0,0,0,.08)}
@@ -26,21 +27,27 @@
  </select>
  <textarea name="message" rows="4" placeholder="What do you need?"></textarea>
  <input class="hp" name="website_hp" tabindex="-1" autocomplete="off">
+ <div class="cf-turnstile" data-sitekey="0x4AAAAAAGZZ22Uwcx1Q7NTN"></div>
  <button type="submit">Send</button>
  <p id="msg"></p>
 </form>
 <script>
-const WEBHOOK = "http://localhost:5678/webhook/lead";
+const WEBHOOK = "https://daylight-antics-swoosh.ngrok-free.dev/webhook/lead";
 document.getElementById("f").addEventListener("submit", async (e) => {
   e.preventDefault();
   const msg = document.getElementById("msg");
+  const data = new FormData(e.target);
+  if (!data.get("cf-turnstile-response")) {
+    msg.textContent = "Please complete the check first.";
+    return;
+  }
   msg.textContent = "Sending...";
   try {
-    const body = new URLSearchParams(new FormData(e.target));
-    const res = await fetch(WEBHOOK, { method: "POST", body });
+    const res = await fetch(WEBHOOK, { method: "POST", body: new URLSearchParams(data) });
     msg.textContent = res.ok ? "Thanks! We will contact you shortly." : "Something went wrong.";
     if (res.ok) e.target.reset();
   } catch (err) { msg.textContent = "Network error."; }
+  if (window.turnstile) turnstile.reset();
 });
 </script>
 </body>
